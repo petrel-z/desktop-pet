@@ -38,7 +38,7 @@ export function createWindows(_paths: AppPaths, config: AppConfig): AppWindows {
     }
   });
 
-  const devServer = process.env.MYPET_DEV_SERVER_URL;
+  const devServer = getDevServerUrl();
   if (devServer) {
     void control.loadURL(`${devServer}/src/renderer/control/index.html`);
     void pet.loadURL(`${devServer}/src/renderer/pet/index.html`);
@@ -52,6 +52,16 @@ export function createWindows(_paths: AppPaths, config: AppConfig): AppWindows {
   }
 
   return { control, pet };
+}
+
+function getDevServerUrl(): string | undefined {
+  return process.env.MYPET_DEV_SERVER_URL ?? getCliDevServerUrl();
+}
+
+function getCliDevServerUrl(): string | undefined {
+  const prefix = "--mypet-dev-server=";
+  const argument = process.argv.find((value) => value.startsWith(prefix));
+  return argument?.slice(prefix.length);
 }
 
 function defaultPetPosition(): { x: number; y: number } {

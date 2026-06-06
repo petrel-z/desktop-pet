@@ -34,16 +34,20 @@ vi.mock("electron", () => ({
 }));
 
 describe("createWindows", () => {
+  const originalArgv = process.argv;
+
   beforeEach(() => {
     electronMock.createdWindows.length = 0;
     electronMock.screen.getPrimaryDisplay.mockReturnValue({
       workArea: { x: 0, y: 0, width: 1440, height: 900 }
     });
     delete process.env.MYPET_DEV_SERVER_URL;
+    process.argv = [...originalArgv];
   });
 
   afterEach(() => {
     delete process.env.MYPET_DEV_SERVER_URL;
+    process.argv = originalArgv;
   });
 
   it("creates control and pet windows from saved config", () => {
@@ -100,6 +104,17 @@ describe("createWindows", () => {
       x: 1224,
       y: 668
     });
+    expect(control?.loadURL).toHaveBeenCalledWith("http://127.0.0.1:5173/src/renderer/control/index.html");
+    expect(pet?.loadURL).toHaveBeenCalledWith("http://127.0.0.1:5173/src/renderer/pet/index.html");
+  });
+
+  it("uses the dev server from the Electron command line", () => {
+    process.argv = [...originalArgv, "--mypet-dev-server=http://127.0.0.1:5173"];
+    const paths = createAppPaths("/tmp/mypet", process.cwd());
+
+    createWindows(paths, {});
+
+    const [control, pet] = electronMock.createdWindows;
     expect(control?.loadURL).toHaveBeenCalledWith("http://127.0.0.1:5173/src/renderer/control/index.html");
     expect(pet?.loadURL).toHaveBeenCalledWith("http://127.0.0.1:5173/src/renderer/pet/index.html");
   });
