@@ -1,0 +1,7 @@
+node_modules/
+dist-main/
+dist-renderer/
+dist-cli/
+coverage/
+.DS_Store
+npm-debug.log*
