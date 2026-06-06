@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { cliOutputName, resolveBuildStatus } from "./buildCli.js";
 
-const outputName = process.platform === "win32" ? "desktop-pet-hook.exe" : "desktop-pet-hook";
+const outputName = cliOutputName();
 const outputPath = resolve("dist-cli", outputName);
 
 mkdirSync("dist-cli", { recursive: true });
@@ -12,4 +13,10 @@ const result = spawnSync("go", ["build", "-o", outputPath, "."], {
   stdio: "inherit"
 });
 
-process.exit(result.status ?? 1);
+const buildStatus = resolveBuildStatus(result, outputPath, existsSync);
+if (buildStatus.message) {
+  const write = buildStatus.status === 0 ? console.warn : console.error;
+  write(buildStatus.message);
+}
+
+process.exit(buildStatus.status);
