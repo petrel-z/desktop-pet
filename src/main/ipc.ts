@@ -38,7 +38,13 @@ export function registerIpc(context: IpcContext): void {
 
   ipcMain.handle("control:health-check", () => context.runHealthCheck());
   ipcMain.handle("control:open-logs", () => shell.openPath(context.paths.logsDir));
-  ipcMain.handle("pet:get-asset-path", () => pathToFileURL(context.paths.kunSpritesheet).toString());
+  ipcMain.handle("pet:get-asset-path", () => {
+    const devServer = getDevServerUrl();
+    if (devServer) {
+      return `${devServer}/@fs${pathToFileURL(context.paths.kunSpritesheet).pathname}`;
+    }
+    return pathToFileURL(context.paths.kunSpritesheet).toString();
+  });
 
   context.windows.pet.on("moved", async () => {
     const [x = 0, y = 0] = context.windows.pet.getPosition();
@@ -49,4 +55,15 @@ export function registerIpc(context: IpcContext): void {
 
 export function broadcastPetState(windows: AppWindows, state: PetState): void {
   windows.pet.webContents.send("pet:state", state);
+}
+
+function getDevServerUrl(): string | undefined {
+  const value = process.env.MYPET_DEV_SERVER_URL ?? getCliDevServerUrl();
+  return value?.replace(/\/$/, "");
+}
+
+function getCliDevServerUrl(): string | undefined {
+  const prefix = "--mypet-dev-server=";
+  const argument = process.argv.find((value) => value.startsWith(prefix));
+  return argument?.slice(prefix.length);
 }

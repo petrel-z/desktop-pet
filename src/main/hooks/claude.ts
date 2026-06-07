@@ -14,12 +14,14 @@ type ClaudeMatcherGroup = {
   [key: string]: unknown;
 };
 
-const CLAUDE_ENTRIES: Array<{ event: string; kind: MyPetEvent }> = [
+const SESSION_END_DURATION_MS = 1500;
+
+const CLAUDE_ENTRIES: Array<{ event: string; kind: MyPetEvent; duration?: number }> = [
   { event: "UserPromptSubmit", kind: "user.prompt" },
   { event: "PreToolUse", kind: "tool.before" },
   { event: "PostToolUse", kind: "tool.after" },
   { event: "Notification", kind: "session.waiting" },
-  { event: "Stop", kind: "session.end" }
+  { event: "Stop", kind: "session.end", duration: SESSION_END_DURATION_MS }
 ];
 
 export async function installClaudeHooks(settingsPath: string, cliPath: string): Promise<void> {
@@ -34,7 +36,7 @@ export async function installClaudeHooks(settingsPath: string, cliPath: string):
       hooks: [
         {
           type: "command",
-          command: buildHookCommand(cliPath, "claude-code", entry.kind)
+          command: buildHookCommand(cliPath, "claude-code", entry.kind, entry.duration)
         }
       ]
     });

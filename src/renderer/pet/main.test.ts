@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getFrameSourceRect } from "./main";
+import { applyPetWindowStyles, getFrameSourceRect } from "./main";
 
 describe("getFrameSourceRect", () => {
   it("returns source rectangle for row and column", () => {
@@ -9,5 +9,16 @@ describe("getFrameSourceRect", () => {
       sw: 192,
       sh: 208
     });
+  });
+});
+
+describe("applyPetWindowStyles", () => {
+  it("marks the pet surface as draggable", () => {
+    const rootStyle: Record<string, string> = {};
+    const bodyStyle: Record<string, string> = {};
+
+    applyPetWindowStyles(rootStyle, bodyStyle);
+
+    expect(bodyStyle.WebkitAppRegion).toBe("drag");
   });
 });

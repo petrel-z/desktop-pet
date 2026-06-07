@@ -31,6 +31,7 @@ describe("installCodexHooks", () => {
     expect(config.hooks.PreToolUse[1].hooks[0].command).toContain("mypet-managed-hook");
     expect(config.hooks.PermissionRequest[0].hooks[0].command).toContain("--event session.waiting");
     expect(config.hooks.UserPromptSubmit[0].hooks[0].command).toContain("--event user.prompt");
+    expect(config.hooks.Stop[0].hooks[0].command).toContain("--event session.end --duration 1500");
   });
 
   it("updates mypet hooks without duplication", async () => {

@@ -6,14 +6,17 @@ import type { AppConfig } from "./userFiles.js";
 export type AppWindows = {
   control: BrowserWindow;
   pet: BrowserWindow;
+  allowPetClose: () => void;
 };
 
 export function createWindows(_paths: AppPaths, config: AppConfig): AppWindows {
+  let canClosePet = false;
   const control = new BrowserWindow({
     width: 420,
     height: 360,
     title: "MyPet 控制台",
     webPreferences: {
+      sandbox: false, 
       preload: resolve("dist-main/src/preload/control.js"),
       contextIsolation: true,
       nodeIntegration: false
@@ -27,14 +30,23 @@ export function createWindows(_paths: AppPaths, config: AppConfig): AppWindows {
     width: 192,
     height: 208,
     transparent: true,
-    frame: false,
-    alwaysOnTop: true,
     resizable: false,
+    frame: false,
+    // transparent: false,
+    // backgroundColor: "#ffffff",
+    alwaysOnTop: true,
     hasShadow: false,
     webPreferences: {
+      sandbox: false, 
       preload: resolve("dist-main/src/preload/pet.js"),
       contextIsolation: true,
       nodeIntegration: false
+    }
+  });
+
+  pet.on("close", (event) => {
+    if (!canClosePet) {
+      event.preventDefault();
     }
   });
 
@@ -51,7 +63,13 @@ export function createWindows(_paths: AppPaths, config: AppConfig): AppWindows {
     pet.hide();
   }
 
-  return { control, pet };
+  return {
+    control,
+    pet,
+    allowPetClose: () => {
+      canClosePet = true;
+    }
+  };
 }
 
 function getDevServerUrl(): string | undefined {

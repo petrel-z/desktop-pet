@@ -87,6 +87,7 @@ export async function bootstrap(): Promise<void> {
   });
 
   app.on("before-quit", () => {
+    windows.allowPetClose();
     queue.dispose();
     server.close();
   });

@@ -30,6 +30,7 @@ describe("installClaudeHooks", () => {
     expect(settings.hooks.PreToolUse[0].hooks[0].command).toBe("echo user hook");
     expect(settings.hooks.PreToolUse[1].hooks[0].command).toContain("mypet-managed-hook");
     expect(settings.hooks.UserPromptSubmit[0].hooks[0].command).toContain("--event user.prompt");
+    expect(settings.hooks.Stop[0].hooks[0].command).toContain("--event session.end --duration 1500");
   });
 
   it("updates existing mypet hook without duplication", async () => {

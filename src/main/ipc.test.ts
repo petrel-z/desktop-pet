@@ -2,7 +2,7 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAppPaths } from "./appPaths.js";
 import { broadcastPetState, registerIpc } from "./ipc.js";
 import type { AppWindows } from "./windows.js";
@@ -29,10 +29,19 @@ vi.mock("electron", () => ({
 }));
 
 describe("registerIpc", () => {
+  const originalArgv = process.argv;
+
   beforeEach(() => {
     electronMock.handlers.clear();
     electronMock.ipcMain.handle.mockClear();
     electronMock.shell.openPath.mockClear();
+    delete process.env.MYPET_DEV_SERVER_URL;
+    process.argv = [...originalArgv];
+  });
+
+  afterEach(() => {
+    delete process.env.MYPET_DEV_SERVER_URL;
+    process.argv = originalArgv;
   });
 
   it("registers status and toggle handlers", async () => {
@@ -88,6 +97,25 @@ describe("registerIpc", () => {
 
     expect(config).toEqual({ petWindow: { x: 7, y: 8 } });
     await expect(readFile(paths.configFile, "utf8")).resolves.toContain("\"x\": 7");
+  });
+
+  it("returns a Vite fs asset URL for the pet spritesheet in dev mode", async () => {
+    process.argv = [...originalArgv, "--mypet-dev-server=http://127.0.0.1:5173"];
+    const root = await mkdtemp(join(tmpdir(), "mypet-"));
+    const paths = createAppPaths(join(root, ".mypet"), process.cwd());
+
+    registerIpc({
+      paths,
+      windows: createFakeWindows(true),
+      config: {},
+      getCurrentState: () => "running",
+      getHookWarning: () => undefined,
+      runHealthCheck: async () => ({ ok: true, items: [] })
+    });
+
+    await expect(callHandler("pet:get-asset-path")).resolves.toBe(
+      `http://127.0.0.1:5173/@fs${pathToFileURL(paths.kunSpritesheet).pathname}`
+    );
   });
 });
 

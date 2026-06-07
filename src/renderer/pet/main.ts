@@ -19,6 +19,21 @@ export function getFrameSourceRect(row: number, column: number) {
   };
 }
 
+type PetWindowStyle = {
+  margin?: string;
+  overflow?: string;
+  background?: string;
+  WebkitAppRegion?: string;
+};
+
+export function applyPetWindowStyles(rootStyle: PetWindowStyle, bodyStyle: PetWindowStyle): void {
+  bodyStyle.margin = "0";
+  bodyStyle.overflow = "hidden";
+  rootStyle.background = "transparent";
+  bodyStyle.background = "transparent";
+  bodyStyle.WebkitAppRegion = "drag";
+}
+
 class PetAnimator {
   private state: PetState = "idle";
   private frameIndex = 0;
@@ -63,10 +78,7 @@ class PetAnimator {
 }
 
 async function main(): Promise<void> {
-  document.body.style.margin = "0";
-  document.body.style.overflow = "hidden";
-  document.documentElement.style.background = "transparent";
-  document.body.style.background = "transparent";
+  applyPetWindowStyles(document.documentElement.style, document.body.style);
 
   const canvas = document.querySelector<HTMLCanvasElement>("#pet");
   if (!canvas) {

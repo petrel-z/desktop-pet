@@ -18,10 +18,28 @@ const electronMock = vi.hoisted(() => {
     readonly loadURL = vi.fn();
     readonly loadFile = vi.fn();
     readonly hide = vi.fn();
+    readonly closeListeners: Array<(event: { preventDefault: () => void }) => void> = [];
+    readonly on = vi.fn((event: string, listener: (event: { preventDefault: () => void }) => void) => {
+      if (event === "close") {
+        this.closeListeners.push(listener);
+      }
+
+      return this;
+    });
 
     constructor(options: WindowOptions) {
       this.options = options;
       createdWindows.push(this);
+    }
+
+    emitClose(): { preventDefault: ReturnType<typeof vi.fn> } {
+      const event = { preventDefault: vi.fn() };
+
+      for (const listener of this.closeListeners) {
+        listener(event);
+      }
+
+      return event;
     }
   }
 
@@ -117,5 +135,19 @@ describe("createWindows", () => {
     const [control, pet] = electronMock.createdWindows;
     expect(control?.loadURL).toHaveBeenCalledWith("http://127.0.0.1:5173/src/renderer/control/index.html");
     expect(pet?.loadURL).toHaveBeenCalledWith("http://127.0.0.1:5173/src/renderer/pet/index.html");
+  });
+
+  it("prevents closing the pet window until the app is quitting", () => {
+    const paths = createAppPaths("/tmp/mypet", process.cwd());
+
+    const windows = createWindows(paths, {});
+    const [, pet] = electronMock.createdWindows;
+
+    const closeEvent = pet?.emitClose();
+    expect(closeEvent?.preventDefault).toHaveBeenCalledOnce();
+
+    windows.allowPetClose();
+    const quittingCloseEvent = pet?.emitClose();
+    expect(quittingCloseEvent?.preventDefault).not.toHaveBeenCalled();
   });
 });
