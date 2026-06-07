@@ -9,12 +9,12 @@
     "dev:renderer": "vite --host 127.0.0.1",
     "dev:electron": "wait-on tcp:5173 && npm run build:main && electron dist-main/index.js --mypet-dev-server=http://127.0.0.1:5173",
     "build:cli": "tsx scripts/build-cli.ts",
-    "build:main": "tsc -p tsconfig.node.json",
+    "build:main": "tsc -p tsconfig.node.json && tsc -p tsconfig.preload.json",
     "build:renderer": "vite build",
     "build": "npm run build:cli && npm run build:main && npm run build:renderer",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.preload.json"
   },
   "dependencies": {
     "electron": "^35.0.0",

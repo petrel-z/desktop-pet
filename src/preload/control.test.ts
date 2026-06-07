@@ -1,42 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const electronMock = vi.hoisted(() => {
-  const exposed = new Map<string, Record<string, unknown>>();
-
-  return {
-    exposed,
-    contextBridge: {
-      exposeInMainWorld: vi.fn((key: string, api: Record<string, unknown>) => {
-        exposed.set(key, api);
-      })
-    },
-    ipcRenderer: {
-      invoke: vi.fn(async (channel: string) => channel)
-    }
-  };
-});
-
-vi.mock("electron", () => ({
-  contextBridge: electronMock.contextBridge,
-  ipcRenderer: electronMock.ipcRenderer
-}));
+import { describe, expect, it, vi } from "vitest";
+import { createControlApi } from "./controlApi.js";
 
 describe("control preload", () => {
-  beforeEach(async () => {
-    vi.resetModules();
-    electronMock.exposed.clear();
-    electronMock.contextBridge.exposeInMainWorld.mockClear();
-    electronMock.ipcRenderer.invoke.mockClear();
-    await import("./control.js");
-  });
-
   it("exposes the control api", async () => {
-    const api = electronMock.exposed.get("mypet") as {
-      getStatus: () => Promise<string>;
-      togglePet: () => Promise<string>;
-      healthCheck: () => Promise<string>;
-      openLogs: () => Promise<string>;
+    const ipcRenderer = {
+      invoke: vi.fn(async (channel: string) => channel)
     };
+    const api = createControlApi(ipcRenderer);
 
     await expect(api.getStatus()).resolves.toBe("control:get-status");
     await expect(api.togglePet()).resolves.toBe("control:toggle-pet");
